@@ -374,14 +374,15 @@
         var parts = (r.data && r.data.candidates && r.data.candidates[0] && r.data.candidates[0].content && r.data.candidates[0].content.parts) || [];
         var img = parts.find(function(x){ return x.inline_data || x.inlineData; });
         if(!r.ok || !img){
-          status.textContent = 'Sorry, the picture could not be created. Please try again.';
+          var why = (r.data && r.data.error && (r.data.error.message || r.data.error)) || 'no picture came back';
+          status.textContent = 'Could not create the picture. Reason: ' + String(why).slice(0, 300);
           return;
         }
         var d = img.inline_data || img.inlineData;
         preview.src = 'data:' + (d.mime_type || d.mimeType || 'image/png') + ';base64,' + d.data;
         status.textContent = 'Your picture is ready.';
-      }).catch(function(){
-        status.textContent = 'Could not connect to the service. Check your internet and try again.';
+      }).catch(function(err){
+        status.textContent = 'Could not connect to the service: ' + String(err && err.message || err).slice(0, 200);
       }).then(function(){ syncGo(); });
     };
     reader.readAsDataURL(file.files[0]);
